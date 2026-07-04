@@ -92,7 +92,12 @@ fn date_minus_days(days_ago: u64) -> (u32, u32, u32) {
     (y as u32, m, d)
 }
 
-fn date_dir_in_range(year_str: &str, month_str: &str, day_str: &str, cutoff: (u32, u32, u32)) -> bool {
+fn date_dir_in_range(
+    year_str: &str,
+    month_str: &str,
+    day_str: &str,
+    cutoff: (u32, u32, u32),
+) -> bool {
     let Ok(y) = year_str.parse::<u32>() else {
         return false;
     };
@@ -259,11 +264,7 @@ fn process_session(path: &Path) -> Option<(String, ProjectStats)> {
     Some((project, stats))
 }
 
-fn process_session_line(
-    line: &str,
-    cwd: &mut Option<String>,
-    last_usage: &mut Option<TokenUsage>,
-) {
+fn process_session_line(line: &str, cwd: &mut Option<String>, last_usage: &mut Option<TokenUsage>) {
     let Ok(entry) = serde_json::from_str::<LogEntry>(line) else {
         return;
     };
@@ -355,20 +356,34 @@ fn stats_row(rank: &str, name: &str, stats: &ProjectStats, bold_all: bool) -> Ve
         attr(Cell::new(format_tokens(stats.uncached_input_tokens()))),
         attr(Cell::new(format_tokens(stats.output_tokens))),
         attr(Cell::new(format_tokens(stats.reasoning_tokens))),
-        attr(Cell::new(format_tokens(stats.total_tokens()))
-            .add_attribute(Attribute::Bold)
-            .fg(tokens_color(stats.total_tokens()))),
+        attr(
+            Cell::new(format_tokens(stats.total_tokens()))
+                .add_attribute(Attribute::Bold)
+                .fg(tokens_color(stats.total_tokens())),
+        ),
         attr(Cell::new(format!("${:.2}", cost)).fg(cost_color(cost))),
     ]
 }
 
 fn print_leaderboard(sorted: &[(String, ProjectStats)], period: Period) {
-    println!("Codex token usage ({}) — cost estimated at GPT-5.4 API rates\n", period.label());
+    println!(
+        "Codex token usage ({}) — cost estimated at GPT-5.4 API rates\n",
+        period.label()
+    );
 
     let mut table = Table::new();
     table.set_header(
-        ["#", "Project", "Sessions", "Uncached", "Output", "Reasoning", "Total", "Cost*"]
-            .map(|h| Cell::new(h).add_attribute(Attribute::Bold)),
+        [
+            "#",
+            "Project",
+            "Sessions",
+            "Uncached",
+            "Output",
+            "Reasoning",
+            "Total",
+            "Cost*",
+        ]
+        .map(|h| Cell::new(h).add_attribute(Attribute::Bold)),
     );
 
     let mut grand_total = ProjectStats::default();
@@ -379,7 +394,9 @@ fn print_leaderboard(sorted: &[(String, ProjectStats)], period: Period) {
     table.add_row(stats_row("", "TOTAL", &grand_total, true));
 
     println!("{table}");
-    println!("\n* Cost is hypothetical (GPT-5.4: $2.50/M input, $0.25/M cached, $15/M output). Actual cost: $0 via ChatGPT Pro.");
+    println!(
+        "\n* Cost is hypothetical (GPT-5.4: $2.50/M input, $0.25/M cached, $15/M output). Actual cost: $0 via ChatGPT Pro."
+    );
 }
 
 /// Merge subdirectory entries into their closest parent project.
