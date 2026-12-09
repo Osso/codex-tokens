@@ -458,7 +458,7 @@ fn gather_stats(period: Period) -> Vec<(String, ProjectStats)> {
         .into_iter()
         .filter(|(_, s)| s.sessions > 0)
         .collect();
-    sorted.sort_by(|a, b| b.1.total_tokens().cmp(&a.1.total_tokens()));
+    sorted.sort_by_key(|(_, stats)| std::cmp::Reverse(stats.total_tokens()));
     sorted
 }
 
