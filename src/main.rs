@@ -410,12 +410,11 @@ fn merge_subdirs(mut stats: HashMap<String, ProjectStats>) -> HashMap<String, Pr
             .filter(|p| *p != name && name.starts_with(&format!("{p}/")))
             .max_by_key(|p| p.len());
 
-        if let Some(parent) = best_parent {
-            if let Some(s) = stats.get(name) {
-                if s.sessions <= 5 {
-                    merges.push((name.clone(), parent.clone()));
-                }
-            }
+        if let Some(parent) = best_parent
+            && let Some(s) = stats.get(name)
+            && s.sessions <= 5
+        {
+            merges.push((name.clone(), parent.clone()));
         }
     }
 
